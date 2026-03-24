@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Surf Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#1D9E75;--teal-dark:#0F6E56;--teal-light:#E1F5EE;--teal-mid:#9FE1CB;--sand:#F4EFE6;--sand-dark:#E2D9CC;--ink:#1A1A18;--ink-mid:#444441;--ink-light:#888780;--ink-faint:#B4B2A9;--amber:#854F0B;--amber-light:#FAEEDA;--red:#791F1F;--red-light:#FCEBEB;--blue-light:#E6F1FB;--blue:#0C447C;--green-light:#EAF3DE;--green:#27500A;--r:12px;--rs:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--sand);color:var(--ink);min-height:100vh;padding-bottom:60px}
+.hdr{background:var(--ink);padding:16px 18px 14px;position:sticky;top:0;z-index:100;display:flex;align-items:baseline;justify-content:space-between}
+.hdr-title{font-family:'DM Serif Display',serif;font-size:21px;color:#fff;letter-spacing:-.3px}
+.hdr-date{font-size:11px;color:#888780;font-weight:300}
+.prof{background:var(--teal-dark);padding:8px 18px;font-size:11px;color:var(--teal-light);font-weight:300;letter-spacing:.2px}
+.wrap{padding:18px 16px 0;max-width:580px;margin:0 auto}
+.lbl{font-size:10px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-light);margin-bottom:9px;margin-top:22px;display:flex;align-items:center;gap:8px}
+.lbl:first-child{margin-top:0}
+.sel-all{font-size:10px;color:var(--ink-faint);text-decoration:underline;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:400}
+.sel-all:hover{color:var(--ink)}
+.date-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+input[type=date]{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;background:#fff;border:1.5px solid var(--sand-dark);border-radius:var(--rs);padding:8px 11px;color:var(--ink);outline:none}
+input[type=date]:focus{border-color:var(--teal)}
+input[type=text]{font-family:'DM Sans',sans-serif;font-size:13px;background:#fff;border:1.5px solid var(--sand-dark);border-radius:var(--rs);padding:9px 12px;color:var(--ink);width:100%;outline:none}
+input[type=text]:focus{border-color:var(--teal)}
+input[type=text]::placeholder{color:var(--ink-faint)}
+.qbtn{font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 12px;border-radius:20px;border:1.5px solid var(--sand-dark);background:#fff;color:var(--ink-mid);cursor:pointer;transition:all .15s}
+.qbtn.on,.qbtn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px}
+.rtab{font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 14px;border-radius:20px;border:1.5px solid var(--sand-dark);background:#fff;color:var(--ink-mid);cursor:pointer;transition:all .15s}
+.rtab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:7px}
+.sc{background:#fff;border:1.5px solid var(--sand-dark);border-radius:var(--r);padding:9px 10px 24px;cursor:pointer;transition:all .15s;position:relative;min-height:68px}
+.sc:hover{border-color:var(--ink-faint)}
+.sc.on{border-color:var(--teal);border-width:2px;background:var(--teal-light)}
+.sc-chk{position:absolute;top:7px;right:8px;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--sand-dark);display:flex;align-items:center;justify-content:center;font-size:8px;color:transparent;transition:all .15s}
+.sc.on .sc-chk{background:var(--teal);border-color:var(--teal);color:#fff}
+.sc-name{font-size:12px;font-weight:500;color:var(--ink);padding-right:20px;line-height:1.2}
+.sc.on .sc-name{color:var(--teal-dark)}
+.sc-meta{font-size:10px;color:var(--ink-light);margin-top:2px;line-height:1.3}
+.sc-tide{font-size:9px;color:var(--ink-faint);margin-top:3px;font-style:italic}
+.sc-lb{position:absolute;bottom:7px;right:7px;font-size:9px;font-weight:500;padding:2px 5px;border-radius:4px}
+.lb-excellent{background:var(--teal-light);color:var(--teal-dark)}
+.lb-good{background:var(--green-light);color:var(--green)}
+.lb-ok{background:var(--amber-light);color:var(--amber)}
+.lb-poor{background:var(--red-light);color:var(--red)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 13px;border-radius:20px;border:1.5px solid var(--sand-dark);background:#fff;color:var(--ink-mid);cursor:pointer;transition:all .15s;user-select:none}
+.pill.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.pill:hover:not(.on){border-color:var(--ink-faint)}
+hr{border:none;border-top:1px solid var(--sand-dark);margin:22px 0 0}
+.go-btn{font-family:'DM Serif Display',serif;font-size:16px;background:var(--teal);color:#fff;border:none;border-radius:var(--r);padding:14px 24px;cursor:pointer;width:100%;margin-top:18px;letter-spacing:.1px;transition:background .15s}
+.go-btn:hover{background:var(--teal-dark)}
+.go-btn:disabled{background:var(--ink-faint);cursor:not-allowed}
+.loading{display:flex;align-items:center;gap:11px;padding:20px 0 8px}
+.dots{display:flex;gap:4px}
+.dots span{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:pop 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}
+.dots span:nth-child(3){animation-delay:.3s}
+@keyframes pop{0%,80%,100%{transform:scale(1);opacity:.5}40%{transform:scale(1.4);opacity:1}}
+.loading-txt{font-size:12px;color:var(--ink-light);font-weight:300}
+.rhead{font-family:'DM Serif Display',serif;font-size:19px;color:var(--ink);margin:24px 0 14px;letter-spacing:-.2px}
+.the-call{background:var(--ink);border-radius:var(--r);padding:16px 17px 15px;margin-bottom:14px}
+.the-call-lbl{font-size:9px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--teal-mid);margin-bottom:5px}
+.the-call-txt{font-family:'DM Serif Display',serif;font-size:17px;color:#fff;line-height:1.4;letter-spacing:-.1px}
+.rcard{background:#fff;border:1.5px solid var(--sand-dark);border-radius:var(--r);padding:14px 15px;margin-bottom:10px}
+.rcard.win{border-color:var(--teal);border-width:2px}
+.rcard-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:9px}
+.rcard-name{font-family:'DM Serif Display',serif;font-size:17px;color:var(--ink);letter-spacing:-.2px}
+.rcard-grade{font-size:11px;color:var(--ink-light);font-weight:300;margin-top:1px}
+.rcard-score{font-family:'DM Serif Display',serif;font-size:22px;color:var(--teal);line-height:1}
+.rcard-score-lbl{font-size:9px;color:var(--ink-faint);text-align:right}
+.badge{display:inline-block;font-size:10px;font-weight:500;padding:3px 9px;border-radius:20px;margin-bottom:8px}
+.b-go{background:var(--teal);color:#fff}
+.b-good{background:var(--teal-light);color:var(--teal-dark)}
+.b-ok{background:var(--amber-light);color:var(--amber)}
+.b-skip{background:var(--red-light);color:var(--red)}
+.b-kid{background:var(--blue-light);color:var(--blue);margin-left:4px}
+.b-nokid{background:var(--red-light);color:var(--red);margin-left:4px}
+.tide-bar{font-size:11px;color:var(--ink-light);background:var(--sand);border-radius:var(--rs);padding:5px 9px;margin-bottom:9px}
+.tide-bar strong{color:var(--ink-mid);font-weight:500}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:9px 0}
+.slot{border-radius:var(--rs);padding:9px 8px;border:1.5px solid var(--sand-dark);background:var(--sand)}
+.slot.best{background:var(--teal-light);border-color:var(--teal-mid)}
+.slot.skip-slot{opacity:.5}
+.sl-time{font-size:9px;font-weight:500;color:var(--ink-light);margin-bottom:2px;text-transform:uppercase;letter-spacing:.3px}
+.slot.best .sl-time{color:var(--teal-dark)}
+.sl-score{font-family:'DM Serif Display',serif;font-size:18px;color:var(--ink);line-height:1}
+.slot.best .sl-score{color:var(--teal-dark)}
+.sl-detail{font-size:9px;color:var(--ink-light);margin-top:2px;line-height:1.4}
+.slot.best .sl-detail{color:var(--teal-dark);opacity:.85}
+.sl-align{font-size:9px;font-weight:500;margin-top:2px}
+.al-good{color:var(--teal-dark)}
+.al-ok{color:var(--amber)}
+.al-poor{color:var(--red)}
+.rcard-verdict{font-size:12px;color:var(--ink-mid);line-height:1.55;margin-top:9px;font-weight:300}
+.rcard.win .rcard-verdict{color:var(--ink);font-weight:400}
+.src{font-size:9px;color:var(--ink-faint);margin-top:7px}
+.txt-response{font-size:13px;color:var(--ink-mid);line-height:1.65;font-weight:300;white-space:pre-wrap}
+.err{font-size:12px;color:var(--red);background:var(--red-light);border-radius:var(--rs);padding:10px 12px;margin-top:10px}
+.footer{text-align:center;padding:28px 16px 0;font-size:10px;color:var(--ink-faint);font-weight:300}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <span class="hdr-title">Surf Planner</span>
+  <span class="hdr-date" id="hdrDate"></span>
+</div>
+<div class="prof">Intermediate beginner · longboard/mid-length · mellow peeling rides · with son (12) · 50min drive radius</div>
+
+<div class="wrap">
+
+  <div class="lbl">Date</div>
+  <div class="date-row">
+    <input type="date" id="surfDate" />
+    <button class="qbtn on" onclick="setQ(0,this)">Today</button>
+    <button class="qbtn" onclick="setQ(1,this)">Tomorrow</button>
+    <button class="qbtn" onclick="setQ(2,this)">+2 days</button>
+  </div>
+
+  <div class="lbl" style="margin-top:22px">Region</div>
+  <div class="rtabs" id="rtabs"></div>
+
+  <div class="lbl">Spots <span class="sel-all" onclick="selAll()">select all</span></div>
+  <div class="sgrid" id="sgrid"></div>
+
+  <div class="lbl" style="margin-top:20px">Board</div>
+  <div class="pills" id="boardPills"></div>
+
+  <div class="lbl" style="margin-top:17px">Session focus</div>
+  <div class="pills" id="vibePills"></div>
+
+  <div class="lbl" style="margin-top:17px">With your son?</div>
+  <div class="pills" id="sonPills"></div>
+
+  <div class="lbl" style="margin-top:17px">Anything else?</div>
+  <input type="text" id="extra" placeholder="e.g. want lefts, avoiding crowds, first session after a break" />
+
+  <hr>
+  <button class="go-btn" id="goBtn" onclick="go()">Get recommendation</button>
+  <div id="results"></div>
+  <div class="footer">Algarve · Ericeira · Sri Lanka · Bali</div>
+</div>
+
+<script>
+const R={
+  "Algarve":[
+    {name:"Zavial",lat:37.0541,lng:-8.8715,kidOk:true,lb:"excellent",wt:"right point, peeling, sheltered",cr:"quiet",lr:"right",tp:"mid-to-high",tn:"Best mid to high. Low tide exposes rocks — unpredictable takeoffs. Rising mid tide ideal."},
+    {name:"Ingrina",lat:37.0279,lng:-8.9186,kidOk:true,lb:"excellent",wt:"cove, protected, gentle",cr:"quiet",lr:"both",tp:"all tides",tn:"Works all tides. High tide reduces size — mid tide optimal. Best spot for son's first green waves."},
+    {name:"Burgau",lat:37.0804,lng:-8.7777,kidOk:true,lb:"good",wt:"sheltered bay, beach break",cr:"quiet",lr:"both",tp:"mid tide",tn:"Mid tide sweet spot. Low too shallow near cliffs. High tide pushes waves to wall. Rising mid tide best."},
+    {name:"Salema",lat:37.0682,lng:-8.8253,kidOk:true,lb:"good",wt:"sheltered bay, gentle",cr:"quiet",lr:"both",tp:"mid-to-high",tn:"Mid to high best. Low tide uneven sandbars, close-outs. High tide softer slower — suits longboard."},
+    {name:"Porto de Mós",lat:37.0913,lng:-8.7308,kidOk:true,lb:"good",wt:"long open beach, consistent",cr:"low",lr:"both",tp:"mid tide",tn:"Mid tide best — water over sandbars for longer rides. Low tide fast and dumpy. High tide shorter rides."},
+    {name:"Meia Praia",lat:37.1178,lng:-8.6022,kidOk:true,lb:"good",wt:"long sheltered beach, gentle",cr:"low",lr:"both",tp:"low-to-mid",tn:"Unusually better at lower tides when sandbars give shape. High tide very soft. Good for son's first green waves."},
+    {name:"Praia do Amado",lat:37.1716,lng:-8.9043,kidOk:true,lb:"good",wt:"beach break, consistent",cr:"moderate",lr:"both",tp:"mid tide",tn:"Mid tide gives best bank shape — waves peel. Low tide powerful and dumpy on bigger swells."},
+    {name:"Bordeira",lat:37.2023,lng:-8.9105,kidOk:true,lb:"good",wt:"river mouth, mellow, gentle",cr:"quiet",lr:"both",tp:"mid-to-high",tn:"River mouth best mid to high — channelled rides. Low tide very shallow near river channel."},
+    {name:"Arrifana",lat:37.2966,lng:-8.8714,kidOk:true,lb:"good",wt:"bay, sheltered, peeling right",cr:"moderate",lr:"right",tp:"mid tide",tn:"Mid tide optimal. Low tide reveals rocks. High tide can close out across bay."},
+    {name:"Tonel",lat:37.0127,lng:-8.9973,kidOk:true,lb:"ok",wt:"long beach, some N shelter",cr:"low",lr:"both",tp:"all tides",tn:"Works all tides. Cleaner at mid tide. Walk to find your section."},
+    {name:"Castelejo",lat:37.1167,lng:-8.9082,kidOk:false,lb:"poor",wt:"powerful, rocky, heavy",cr:"low",lr:"both",tp:"mid tide",tn:"Too powerful for this profile. Not suitable with son."}
+  ],
+  "Ericeira":[
+    {name:"Ribeira d'Ilhas",lat:38.9848,lng:-9.4224,kidOk:true,lb:"excellent",wt:"right point, peeling, classic",cr:"moderate",lr:"right",tp:"mid-to-high",tn:"NEVER at low tide — exposes rocks, wave becomes hollow. Mid to high essential for long peeling rides."},
+    {name:"Matadouro",lat:38.9642,lng:-9.4188,kidOk:true,lb:"good",wt:"reef/beach, all levels, consistent",cr:"moderate",lr:"both",tp:"mid-to-high",tn:"Reef needs water — mid to high essential. Low tide too shallow and rocky. Mellow inside reform good for son. East winds preferred."},
+    {name:"Praia do Sul",lat:38.9590,lng:-9.4170,kidOk:true,lb:"good",wt:"beach break, in town, sheltered",cr:"moderate",lr:"both",tp:"mid-to-high",tn:"Only works with bigger swells. Mid to high gives best shape. Sheltered by cliffs — good wind protection."},
+    {name:"São Julião",lat:38.9400,lng:-9.4105,kidOk:true,lb:"good",wt:"beach break, mellow, beginner-friendly",cr:"low",lr:"both",tp:"all tides",tn:"Swell magnet — works when other spots are flat. Sand bottom. Great fallback for all levels."},
+    {name:"Pedra Branca",lat:38.9786,lng:-9.4238,kidOk:true,lb:"good",wt:"reef, predictable on smaller swell",cr:"low",lr:"right",tp:"mid-to-high",tn:"Reef needs water. Mid to high essential. Best left in Ericeira on good days."},
+    {name:"Coxos",lat:39.0076,lng:-9.4205,kidOk:false,lb:"poor",wt:"powerful right, hollow, expert only",cr:"low",lr:"right",tp:"mid tide",tn:"Expert only. Not for this profile."}
+  ],
+  "Sri Lanka":[
+    {name:"Ahangama",lat:5.9726,lng:80.3568,kidOk:true,lb:"excellent",wt:"right point, long mellow rides",cr:"low",lr:"right",tp:"mid-to-low",tn:"Right points better mid to lower tide — more face, longer ride. High tide makes wave fat and hard to catch."},
+    {name:"Midigama",lat:5.9666,lng:80.3459,kidOk:true,lb:"excellent",wt:"reef, left and right, mellow",cr:"low",lr:"both",tp:"mid tide",tn:"Reef needs water. Mid tide best. Lazy Left works mid to slightly higher — longboard paradise."},
+    {name:"Weligama Bay",lat:5.9746,lng:80.4311,kidOk:true,lb:"excellent",wt:"gentle bay, very mellow",cr:"moderate",lr:"both",tp:"all tides",tn:"Bay works all tides. Ideal for son's green wave progression. Gentle and predictable."},
+    {name:"Kabalana",lat:5.9601,lng:80.3297,kidOk:true,lb:"good",wt:"beach/reef, consistent",cr:"low",lr:"both",tp:"all tides",tn:"Good backup when Ahangama is flat."},
+    {name:"Hiriketiya",lat:5.9629,lng:80.5366,kidOk:true,lb:"good",wt:"horseshoe bay, protected",cr:"moderate",lr:"both",tp:"mid tide",tn:"Protected horseshoe bay. Mid tide gives most defined waves."}
+  ],
+  "Bali":[
+    {name:"Medewi",lat:-8.4671,lng:114.5499,kidOk:true,lb:"excellent",wt:"long left point, mellow, slow",cr:"low",lr:"left",tp:"mid-to-low",tn:"FAMOUSLY tide-sensitive. Mid to LOW only — high tide makes wave fat, almost unsurfable even on 9'2."},
+    {name:"Canggu (Batu Bolong)",lat:-8.6509,lng:115.1295,kidOk:true,lb:"good",wt:"beach break, variable peaks",cr:"high",lr:"both",tp:"mid tide",tn:"Mid tide best. Go at sunrise to beat crowds. Low tide punchy and fast."},
+    {name:"Balangan",lat:-8.8037,lng:115.1017,kidOk:true,lb:"good",wt:"left reef, playful on smaller days",cr:"low",lr:"left",tp:"mid-to-high",tn:"Reef needs water — mid to high essential. Low tide dangerous and wave becomes hollow."},
+    {name:"Uluwatu",lat:-8.8291,lng:115.0849,kidOk:false,lb:"poor",wt:"powerful left, expert only",cr:"high",lr:"left",tp:"mid tide",tn:"Expert only."},
+    {name:"Padang Padang",lat:-8.8102,lng:115.0880,kidOk:false,lb:"poor",wt:"barrelling left, expert only",cr:"moderate",lr:"left",tp:"mid tide",tn:"Expert only."}
+  ]
+};
+
+const BOARDS=["7'6 Torq (hard)","7'6 Softy","9'2 Longboard","9'0 NSP Longboard","Rental mid-length"];
+const VIBES=["Green waves for me","Whitewater / build confidence","Long gliding rides","Cross-stepping practice"];
+const SON_OPTS=["Yes — needs whitewater","Yes — first green waves","Yes — he's fine","No, just me"];
+
+let reg="Algarve",spots=new Set(),board=new Set(),vibe=new Set(),son="Yes — needs whitewater";
+
+function init(){
+  const t=new Date();
+  const f=d=>d.toISOString().split("T")[0];
+  const di=document.getElementById("surfDate");
+  di.value=f(t); di.min=f(t); di.max=f(new Date(t.getTime()+7*864e5));
+  document.getElementById("hdrDate").textContent=t.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+
+  const rt=document.getElementById("rtabs");
+  Object.keys(R).forEach(r=>{
+    const b=document.createElement("button");
+    b.className="rtab"+(r===reg?" on":"");
+    b.textContent=r;
+    b.onclick=()=>{reg=r;spots.clear();document.querySelectorAll(".rtab").forEach((x,i)=>x.classList.toggle("on",Object.keys(R)[i]===r));renderS();};
+    rt.appendChild(b);
+  });
+  renderS();
+  renderP("boardPills",BOARDS,board,true);
+  renderP("vibePills",VIBES,vibe,false);
+  renderSon();
+}
+
+function setQ(off,btn){
+  const d=new Date(); d.setDate(d.getDate()+off);
+  document.getElementById("surfDate").value=d.toISOString().split("T")[0];
+  document.querySelectorAll(".qbtn").forEach(b=>b.classList.remove("on"));
+  btn.classList.add("on");
+}
+
+function selAll(){R[reg].forEach(s=>spots.add(s.name));renderS();}
+
+function renderS(){
+  const g=document.getElementById("sgrid"); g.innerHTML="";
+  R[reg].forEach(s=>{
+    const sel=spots.has(s.name);
+    const c=document.createElement("div");
+    c.className="sc"+(sel?" on":"");
+    const ll=s.lb==="excellent"?"LB ✦":s.lb==="good"?"Works":s.lb==="ok"?"Possible":"Skip";
+    c.innerHTML=`<div class="sc-chk">${sel?"✓":""}</div>
+      <div class="sc-name">${s.name}</div>
+      <div class="sc-meta">${s.wt.split(",").slice(0,2).join(" · ")}</div>
+      <div class="sc-tide">Tide: ${s.tp}</div>
+      <div class="sc-lb lb-${s.lb}">${ll}</div>`;
+    c.onclick=()=>{sel?spots.delete(s.name):spots.add(s.name);renderS();};
+    g.appendChild(c);
+  });
+}
+
+function renderP(id,opts,set,single){
+  const el=document.getElementById(id); el.innerHTML="";
+  opts.forEach(o=>{
+    const p=document.createElement("button");
+    p.className="pill"+(set.has(o)?" on":"");
+    p.textContent=o;
+    p.onclick=()=>{if(single)set.clear();set.has(o)?set.delete(o):set.add(o);renderP(id,opts,set,single);};
+    el.appendChild(p);
+  });
+}
+
+function renderSon(){
+  const el=document.getElementById("sonPills"); el.innerHTML="";
+  SON_OPTS.forEach(o=>{
+    const p=document.createElement("button");
+    p.className="pill"+(son===o?" on":"");
+    p.textContent=o;
+    p.onclick=()=>{son=o;renderSon();};
+    el.appendChild(p);
+  });
+}
+
+function buildPrompt(slist,dateStr){
+  const dl=new Date(dateStr+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const b=[...board].join(", ")||"7'6 or longboard";
+  const v=[...vibe].join(", ")||"mellow green waves";
+  const sc=son==="Yes — needs whitewater"?"Surfing with 12yr old son who needs whitewater sections — child safety is priority."
+    :son==="Yes — first green waves"?"Surfing with 12yr old son attempting his FIRST green waves. Needs: slow predictable waves, non-pitching, sandy bottom, no rocks in takeoff zone, whitewater escape inside. Recommend an 8ft+ softboard rental for him."
+    :son==="Yes — he's fine"?"Surfing with 12yr old son who can handle himself."
+    :"Solo session — no child safety constraint.";
+  const ex=document.getElementById("extra").value.trim();
+  const sb=slist.map(s=>`- ${s.name}: ${s.wt} | lb fit: ${s.lb} | kid-safe: ${s.kidOk} | crowds: ${s.cr} | tide profile: ${s.tp} | tide knowledge: "${s.tn}"`).join("\n");
+
+  return `SURF FORECAST REQUEST
+
+Date: ${dl}
+Region: ${reg}
+Board: ${b}
+Session focus: ${v}
+Son situation: ${sc}${ex?"\nExtra: "+ex:""}
+
+Spots to analyse:
+${sb}
+
+MY PROFILE: Intermediate beginner woman, fit and active. Mellow peeling long rides — control and flow over performance. Avoids hollow/steep/punchy waves. Ideal wave size knee to waist, chest max. Preferred swell period 10–14s. Needs offshore or very light wind. Very sensitive to onshore wind. Will drive 50min for better conditions. Wants one decisive recommendation — exactly where and when to go.
+
+Please:
+1. Search surf-forecast.com and Surfline for wave height, period and wind for ${dl}
+2. Find tide times for ${dl} near ${reg} — use tides4fishing.com, tide-forecast.com or tideschart.com
+3. Cross-reference forecast + tide times + tide profile knowledge for each spot. Tide alignment must significantly affect scores
+4. Rate morning (6–10am), midday (10am–1pm), afternoon (1–5pm) out of 10
+5. Give ONE decisive recommendation: exactly which spot, exactly when, and why in plain language
+
+Format: one card per spot showing overall score /10, today's tide times, and the three time slot scores with tide alignment (good/ok/poor) noted. End with a single clear "go here at this time" recommendation.`;
+}
+
+async function go(){
+  const ds=document.getElementById("surfDate").value;
+  const res=document.getElementById("results");
+  const btn=document.getElementById("goBtn");
+  if(!ds){res.innerHTML='<div class="err">Pick a date first.</div>';return;}
+  if(spots.size===0){res.innerHTML='<div class="err">Select at least one spot.</div>';return;}
+
+  btn.disabled=true;
+  const sl=R[reg].filter(s=>spots.has(s.name));
+  const dl=new Date(ds+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  res.innerHTML=`<div class="loading"><div class="dots"><span></span><span></span><span></span></div><div class="loading-txt">Checking forecasts and tides for ${dl}…</div></div>`;
+
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:1000,
+        tools:[{type:"web_search_20250305",name:"web_search"}],
+        messages:[{role:"user",content:buildPrompt(sl,ds)}]
+      })
+    });
+    if(!r.ok)throw new Error("API error "+r.status);
+    const data=await r.json();
+    const tb=data.content.find(b=>b.type==="text");
+    if(!tb)throw new Error("No response returned.");
+    btn.disabled=false;
+    const txt=tb.text.trim();
+    const js=txt.indexOf("["), je=txt.lastIndexOf("]");
+    if(js!==-1&&je!==-1){
+      try{renderJSON(JSON.parse(txt.slice(js,je+1)),dl,res);return;}catch(e){}
+    }
+    renderText(txt,dl,res);
+  }catch(e){
+    btn.disabled=false;
+    res.innerHTML=`<div class="err">${e.message}</div>`;
+  }
+}
+
+function renderJSON(results,dl,res){
+  results.sort((a,b)=>b.overall-a.overall);
+  const ac=a=>a==="good"?"al-good":a==="ok"?"al-ok":"al-poor";
+  const sc=l=>l==="best"?"best":l==="skip"?"skip-slot":"";
+  let h=`<div class="rhead">Forecast · ${dl}</div>`;
+  const best=results[0];
+  if(best&&best.overall>=5){
+    h+=`<div class="the-call"><div class="the-call-lbl">The call</div><div class="the-call-txt">${best.verdict||"Go to "+best.spot+"."}</div></div>`;
+  }
+  h+=results.map((r,i)=>{
+    const iw=i===0&&r.overall>=5;
+    const bc=r.overall>=8?"b-go":r.overall>=6?"b-good":r.overall>=4?"b-ok":"b-skip";
+    const bt=iw?"Go here":r.overall>=8?"Great":r.overall>=6?"Good option":r.overall>=4?"Possible":"Skip today";
+    const kb=son!=="No, just me"?(r.kidOk?'<span class="badge b-kid">Son ok</span>':'<span class="badge b-nokid">Not for son</span>'):"";
+    const tr=r.tideTimesToday?`<div class="tide-bar"><strong>Tides:</strong> ${r.tideTimesToday}</div>`:"";
+    const sl=["morning","midday","afternoon"].map((slot,si)=>{
+      const h=r[slot]||{};
+      const tl=slot==="morning"?"6–10am":slot==="midday"?"10am–1pm":"1–5pm";
+      return `<div class="slot ${sc(h.label||"")}">
+        <div class="sl-time">${tl}</div>
+        <div class="sl-score">${h.score||"—"}/10</div>
+        <div class="sl-detail">${[h.waveHeight,h.wind].filter(Boolean).join(" · ")}</div>
+        ${h.tideAlignment?`<div class="sl-align ${ac(h.tideAlignment)}">tide ${h.tide||""}</div>`:""}
+        <div class="sl-detail">${h.note||""}</div>
+      </div>`;
+    }).join("");
+    return `<div class="rcard${iw?" win":""}">
+      <div><span class="badge ${bc}">${bt}</span>${kb}</div>
+      <div class="rcard-top">
+        <div><div class="rcard-name">${r.spot}</div><div class="rcard-grade">${r.overallGrade||""}</div></div>
+        <div><div class="rcard-score">${r.overall}/10</div><div class="rcard-score-lbl">overall</div></div>
+      </div>
+      ${tr}
+      <div class="slots">${sl}</div>
+      ${r.verdict&&i>0?`<div class="rcard-verdict">${r.verdict}</div>`:""}
+      ${r.sources?`<div class="src">Sources: ${r.sources.join(" · ")}</div>`:""}
+    </div>`;
+  }).join("");
+  res.innerHTML=h;
+}
+
+function renderText(txt,dl,res){
+  const paras=txt.split("\n\n").filter(p=>p.trim());
+  let h=`<div class="rhead">Forecast · ${dl}</div>`;
+  const last=paras[paras.length-1]||"";
+  if(last.toLowerCase().includes("go to")||last.toLowerCase().includes("recommendation")||last.match(/^\*\*.*\*\*/)){
+    h+=`<div class="the-call"><div class="the-call-lbl">The call</div><div class="the-call-txt">${last.replace(/\*\*/g,"").trim()}</div></div>`;
+    paras.pop();
+  }
+  h+=`<div class="rcard"><div class="txt-response">${paras.join("\n\n").replace(/\*\*/g,"").trim()}</div></div>`;
+  res.innerHTML=h;
+}
+
+init();
+</script>
+</body>
+</html>
